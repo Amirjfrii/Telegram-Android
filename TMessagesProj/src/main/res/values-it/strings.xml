@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
+    <string name="AppName">DotGram</string>
     <string name="AppNameBeta">Telegram Beta</string>
     <string name="LanguageName">Italiano</string>
     <string name="English">Inglese</string>
@@ -127,7 +127,7 @@
     <string name="ExternalFolderInfo">Sfoglia il tuo archivio esterno</string>
     <string name="SearchMusic">Cerca musica</string>
     <!--notification-->
-    <string name="NotificationMessageGiftCode">%1$s ti ha inviato un codice regalo per %2$s di Telegram Premium</string>
+    <string name="NotificationMessageGiftCode">%1$s ti ha inviato un codice regalo per %2$s di DotGram Premium</string>
     <string name="NotificationMessageGiveaway">%1$s ti ha inviato un giveaway di %2$s abbonamenti Premium da %3$sm</string>
     <string name="NotificationMessageChannelGiveaway">%1$s ha pubblicato un giveaway di %2$s abbonamenti Premium da %3$sm</string>
     <string name="NotificationMessageChatGiveaway">%1$s ha inviato un giveaway di %3$s abbonamenti Premium da %4$sm nel gruppo %2$s</string>
@@ -216,8 +216,8 @@
     <string name="NotificationGroupFew">%1$s ha inviato %3$s nel gruppo %2$s</string>
     <string name="NotificationGroupAlbum">%1$s ha inviato un album nel gruppo %2$s</string>
     <string name="NotificationGroupForwardedFew">%1$s ha inoltrato %3$s nel gruppo %2$s</string>
-    <string name="NotificationHiddenName">Telegram</string>
-    <string name="NotificationHiddenChatName">Telegram</string>
+    <string name="NotificationHiddenName">DotGram</string>
+    <string name="NotificationHiddenChatName">DotGram</string>
     <string name="NotificationHiddenChatUserName">Utente</string>
     <string name="NotificationHiddenMessage">Nuovo messaggio</string>
     <string name="Reply">Rispondi</string>
@@ -281,7 +281,7 @@
     <string name="NotificationActionPinnedGeoLiveUser">%1$s ha fissato una posizione in tempo reale</string>
     <string name="NotificationActionPinnedGifUser">%1$s ha fissato una GIF</string>
     <string name="NotificationActionPinnedMusicUser">%1$s ha fissato un file audio</string>
-    <string name="SecretChatName">Telegram</string>
+    <string name="SecretChatName">DotGram</string>
     <!--usernames-->
     <string name="Username">Username</string>
     <string name="UsernameAlso">e %1$s</string>
@@ -1058,13 +1058,13 @@
     <string name="PrivacyLastSeen">Ultimo accesso e in linea</string>
     <string name="PrivacyMessagesContactsAndPremium">Contatti e utenti Premium</string>
     <string name="PrivacyMessages">Messaggi</string>
-    <string name="PrivacyMessagesInfo">Puoi limitare i messaggi dagli utenti che non sono tra i tuoi contatti e non hanno Premium.\n\n**Cos\'è Telegram Premium?**</string>
+    <string name="PrivacyMessagesInfo">Puoi limitare i messaggi dagli utenti che non sono tra i tuoi contatti e non hanno Premium.\n\n**Cos\'è DotGram Premium?**</string>
     <string name="PrivacyVoiceMessages">Messaggi vocali</string>
     <string name="PrivacyMessagesTitle">Chi può inviarmi messaggi?</string>
     <string name="PrivacyVoiceMessagesTitle">Chi può inviarmi messaggi vocali o videomessaggi?</string>
     <string name="PrivacyVoiceMessagesInfo">Puoi decidere chi può inviarti messaggi vocali o videomessaggi con precisione dettagliata.</string>
     <string name="PrivacyVoiceMessagesInfo2">Puoi aggiungere utenti o interi gruppi come eccezioni che annulleranno le impostazioni precedenti.</string>
-    <string name="PrivacyVoiceMessagesPremiumOnly">Solo gli abbonati a *Telegram Premium* possono decidere da chi ricevere messaggi vocali.</string>
+    <string name="PrivacyVoiceMessagesPremiumOnly">Solo gli abbonati a *DotGram Premium* possono decidere da chi ricevere messaggi vocali.</string>
     <string name="PrivacyProfilePhoto">Foto del profilo</string>
     <string name="PrivacyProfilePhotoTitle">Chi può vedere le foto del mio profilo?</string>
     <string name="PrivacyProfilePhotoInfo">Puoi decidere chi può vedere la tua foto del profilo con precisione dettagliata.</string>

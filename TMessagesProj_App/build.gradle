@@ -165,7 +165,7 @@ android {
     buildFeatures {
         buildConfig = true
     }
-    namespace 'org.telegram.messenger.regular'
+    namespace 'com.dotgram.messenger.regular'
 
     lint {
         checkReleaseBuilds = false

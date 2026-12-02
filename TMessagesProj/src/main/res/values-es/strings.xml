@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
+    <string name="AppName">DotGram</string>
     <string name="AppNameBeta">Telegram Beta</string>
     <string name="LanguageName">Español</string>
     <string name="English">Inglés</string>
@@ -91,10 +91,10 @@
     <string name="WidgetShortcuts">Atajos</string>
     <string name="WidgetLoggedOff">La cuenta ha sido desconectada.</string>
     <!--notification-->
-    <string name="NotificationMessageGiftCode">%1$s te envió un código de regalo de %2$s de Telegram Premium</string>
-    <string name="NotificationMessageGiveaway">%1$s te envió un sorteo de %2$s Telegram Premium de %3$sm</string>
-    <string name="NotificationMessageChannelGiveaway">%1$s publicó un sorteo de %2$s Telegram Premium de %3$sm</string>
-    <string name="NotificationMessageChatGiveaway">%1$s envió un sorteo de %3$s Telegram Premium de %4$sm al grupo %2$s</string>
+    <string name="NotificationMessageGiftCode">%1$s te envió un código de regalo de %2$s de DotGram Premium</string>
+    <string name="NotificationMessageGiveaway">%1$s te envió un sorteo de %2$s DotGram Premium de %3$sm</string>
+    <string name="NotificationMessageChannelGiveaway">%1$s publicó un sorteo de %2$s DotGram Premium de %3$sm</string>
+    <string name="NotificationMessageChatGiveaway">%1$s envió un sorteo de %3$s DotGram Premium de %4$sm al grupo %2$s</string>
     <string name="NotificationPinnedGiveaway">%1$s fijó un sorteo</string>
     <string name="NotificationReactGiveaway">%1$s reaccionó %2$s a tu sorteo</string>
     <string name="NotificationChatReactGiveaway">%1$s reaccionó %3$s en el grupo %2$s a tu sorteo</string>
@@ -180,8 +180,8 @@
     <string name="NotificationGroupFew">%1$s envió %3$s al grupo %2$s</string>
     <string name="NotificationGroupAlbum">%1$s envió un álbum al grupo %2$s</string>
     <string name="NotificationGroupForwardedFew">%1$s reenvió %3$s al grupo %2$s</string>
-    <string name="NotificationHiddenName">Telegram</string>
-    <string name="NotificationHiddenChatName">Telegram</string>
+    <string name="NotificationHiddenName">DotGram</string>
+    <string name="NotificationHiddenChatName">DotGram</string>
     <string name="NotificationHiddenChatUserName">Usuario</string>
     <string name="NotificationHiddenMessage">Mensaje nuevo</string>
     <string name="Reply">Responder</string>
@@ -245,7 +245,7 @@
     <string name="NotificationActionPinnedGeoLiveUser">%1$s fijó una ubicación en tiempo real</string>
     <string name="NotificationActionPinnedGifUser">%1$s fijó un GIF</string>
     <string name="NotificationActionPinnedMusicUser">%1$s fijó un audio</string>
-    <string name="SecretChatName">Telegram</string>
+    <string name="SecretChatName">DotGram</string>
     <!--usernames-->
     <string name="Username">Nombre de usuario</string>
     <string name="UsernameAlso">también %1$s</string>
@@ -1258,7 +1258,7 @@
     <string name="PermissionDrawAboveOtherAppsTitle">Modo imagen en imagen</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">Superposición del videochat</string>
     <!--Intro view-->
-    <string name="Page1Title">Telegram</string>
+    <string name="Page1Title">DotGram</string>
     <string name="Page2Title">Rápido</string>
     <string name="Page3Title">Gratuito</string>
     <string name="Page4Title">Seguro</string>
