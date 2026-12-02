@@ -44,12 +44,16 @@ jobs:
             -keypass "DotGramPass123!" \
             -dname "CN=DotGram, OU=Dev, O=DotGram, L=Isfahan, C=IR"
 
-      - name: Fix Gradle Compatibility
+      - name: Fix Gradle Compatibility & Package Conflict
         run: |
           if [ -f gradle.properties ]; then
             sed -i '/^[[:space:]]*android\.defaults\.buildfeatures\.buildconfig[[:space:]]*=/d' gradle.properties
           fi
           sed -i '/namespace/s/com\.dotgram\.messenger/org.telegram.messenger/g' TMessagesProj_App/build.gradle
+          sed -i 's/applicationId "org\.telegram\.messenger[^"]*"/applicationId "com.dotgram.messenger"/g' TMessagesProj_App/build.gradle
+          find TMessagesProj TMessagesProj_App -name "AndroidManifest.xml" -exec sed -i \
+            -e 's/android:authorities="org\.telegram\.messenger/android:authorities="com.dotgram.messenger/g' \
+            -e 's/android:name="org\.telegram\.messenger\.permission\./android:name="com.dotgram.messenger.permission./g' {} +
 
       - name: Build Release APK
         run: |
