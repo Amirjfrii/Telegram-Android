@@ -1,4 +1,4 @@
-name: Build DotGram APK
+name: Build DotGram Release APK
 on:
   workflow_dispatch:
   push:
@@ -21,13 +21,27 @@ jobs:
       - name: Setup Android SDK & NDK
         uses: android-actions/setup-android@v3
 
-      - name: Build Debug APK
+      - name: Generate Release Keystore
+        run: |
+          mkdir -p TMessagesProj/config
+          keytool -genkey -v \
+            -keystore TMessagesProj/config/release.keystore \
+            -alias dotgram \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "DotGramPass123!" \
+            -keypass "DotGramPass123!" \
+            -dname "CN=DotGram, OU=Dev, O=DotGram, L=Isfahan, C=IR"
+
+      - name: Build Release APK
         run: |
           chmod +x gradlew
-          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon
+          ./gradlew :TMessagesProj_App:assembleAfatRelease --no-daemon \
+            -PRELEASE_STORE_PASSWORD="DotGramPass123!" \
+            -PRELEASE_KEY_ALIAS="dotgram" \
+            -PRELEASE_KEY_PASSWORD="DotGramPass123!"
 
-      - name: Upload DotGram APK
+      - name: Upload DotGram Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: DotGram-APK
-          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          name: DotGram-Release-APK
+          path: TMessagesProj_App/build/outputs/apk/**/release/*.apk
