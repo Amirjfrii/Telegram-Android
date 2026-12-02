@@ -1,3 +1,4 @@
+
 name: Build DotGram Release APK
 
 on:
@@ -22,7 +23,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: '17'
-          distribution: 'temurin'
+          distribution: temurin
 
       - name: Accept Android SDK Licenses
         run: |
@@ -31,7 +32,6 @@ jobs:
       - name: Generate Release Keystore
         run: |
           mkdir -p TMessagesProj/config
-          rm -f TMessagesProj/config/release.keystore
 
           keytool -genkeypair -v \
             -keystore TMessagesProj/config/release.keystore \
@@ -44,16 +44,26 @@ jobs:
             -keypass "DotGramPass123!" \
             -dname "CN=DotGram, OU=Dev, O=DotGram, L=Isfahan, C=IR"
 
-      - name: Fix Gradle Compatibility & Package Conflict
+      - name: Configure DotGram Package ID
         run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("TMessagesProj_App/build.gradle")
+          content = path.read_text()
+
+          old = "defaultConfig.applicationId = APP_PACKAGE"
+          new = 'defaultConfig.applicationId = "com.dotgram.messenger"'
+
+          if old not in content:
+              raise SystemExit("Original applicationId not found!")
+
+          path.write_text(content.replace(old, new, 1))
+          PY
+
           if [ -f gradle.properties ]; then
             sed -i '/^[[:space:]]*android\.defaults\.buildfeatures\.buildconfig[[:space:]]*=/d' gradle.properties
           fi
-          sed -i '/namespace/s/com\.dotgram\.messenger/org.telegram.messenger/g' TMessagesProj_App/build.gradle
-          sed -i 's/applicationId "org\.telegram\.messenger[^"]*"/applicationId "com.dotgram.messenger"/g' TMessagesProj_App/build.gradle
-          find TMessagesProj TMessagesProj_App -name "AndroidManifest.xml" -exec sed -i \
-            -e 's/android:authorities="org\.telegram\.messenger/android:authorities="com.dotgram.messenger/g' \
-            -e 's/android:name="org\.telegram\.messenger\.permission\./android:name="com.dotgram.messenger.permission./g' {} +
 
       - name: Build Release APK
         run: |
@@ -69,8 +79,20 @@ jobs:
 
       - name: Verify APK
         run: |
-          find TMessagesProj_App/build/outputs/apk -type f -name "*.apk"
-          test -n "$(find TMessagesProj_App/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          APK=$(find TMessagesProj_App/build/outputs/apk \
+            -type f -name "*.apk" -print -quit)
+
+          test -n "$APK"
+
+          AAPT=$(find "$ANDROID_HOME/build-tools" \
+            -name aapt -type f | sort -V | tail -1)
+
+          "$AAPT" dump badging "$APK" | grep "^package:"
+
+          "$AAPT" dump badging "$APK" \
+            | grep -q "name='com.dotgram.messenger'"
+
+          echo "DotGram Package ID verified!"
 
       - name: Upload DotGram Release APK
         uses: actions/upload-artifact@v4
