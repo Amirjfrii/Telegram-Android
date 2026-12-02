@@ -1,4 +1,3 @@
-
 name: Build DotGram Release APK
 
 on:
@@ -50,6 +49,7 @@ jobs:
           if [ -f gradle.properties ]; then
             sed -i '/^[[:space:]]*android\.defaults\.buildfeatures\.buildconfig[[:space:]]*=/d' gradle.properties
           fi
+          sed -i '/namespace/s/com\.dotgram\.messenger/org.telegram.messenger/g' TMessagesProj_App/build.gradle
 
       - name: Build Release APK
         run: |
