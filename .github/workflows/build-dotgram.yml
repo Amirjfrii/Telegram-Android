@@ -6,12 +6,16 @@ on:
   push:
     branches: [ master, main ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Source
+        uses: actions/checkout@v4
         with:
           submodules: recursive
 
@@ -22,14 +26,15 @@ jobs:
           distribution: 'temurin'
 
       - name: Accept Android SDK Licenses
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Generate Release Keystore
         run: |
           mkdir -p TMessagesProj/config
           rm -f TMessagesProj/config/release.keystore
 
-          keytool -genkeypair \
+          keytool -genkeypair -v \
             -keystore TMessagesProj/config/release.keystore \
             -storetype PKCS12 \
             -alias dotgram \
@@ -40,16 +45,33 @@ jobs:
             -keypass "DotGramPass123!" \
             -dname "CN=DotGram, OU=Dev, O=DotGram, L=Isfahan, C=IR"
 
+      - name: Fix Gradle Compatibility
+        run: |
+          if [ -f gradle.properties ]; then
+            sed -i '/^[[:space:]]*android\.defaults\.buildfeatures\.buildconfig[[:space:]]*=/d' gradle.properties
+          fi
+
       - name: Build Release APK
         run: |
           chmod +x gradlew
-          ./gradlew :TMessagesProj_App:assembleAfatRelease --no-daemon \
+
+          ./gradlew :TMessagesProj_App:assembleAfatRelease \
+            --no-daemon \
+            --stacktrace \
+            -PRELEASE_STORE_FILE="$GITHUB_WORKSPACE/TMessagesProj/config/release.keystore" \
             -PRELEASE_STORE_PASSWORD="DotGramPass123!" \
             -PRELEASE_KEY_ALIAS="dotgram" \
             -PRELEASE_KEY_PASSWORD="DotGramPass123!"
 
-      - name: Upload Release APK
+      - name: Verify APK
+        run: |
+          find TMessagesProj_App/build/outputs/apk -type f -name "*.apk"
+          test -n "$(find TMessagesProj_App/build/outputs/apk -type f -name '*.apk' -print -quit)"
+
+      - name: Upload DotGram Release APK
         uses: actions/upload-artifact@v4
         with:
           name: DotGram-Release-APK
           path: TMessagesProj_App/build/outputs/apk/**/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
