@@ -54,6 +54,66 @@ jobs:
             -e 's/android:authorities="org\.telegram\.messenger/android:authorities="com.dotgram.messenger/g' \
             -e 's/android:name="org\.telegram\.messenger\.permission\./android:name="com.dotgram.messenger.permission./g' {} +
 
+      - name: Patch DotGram Server & RSA Key
+        run: |
+          cat <<'EOF' > /tmp/pub.pem
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxF//0M0+/5PzgdNagTX+
+          J+dJgr75ZCTuiG8i4x7YwmJF+jiOGCjm7X7BLCaMc1+hOZYDL3+Gvle/AKykW1qo
+          uaCJMVx/H+2l8LFXLelZ2PLawTb8A7BlTqWzL3db5BugMNWziL9TuhR8In1bwKY0
+          7QVpR9in5zjAsAGLBk+mGt0DnVyMf1Xop2lLCFNmm0F4ykcAeaLCCIPbGWddliLY
+          8xEEhI4GO2l1U3kZMwIOdOnAGJFtgUAoTe+FHR6F1s9adCVZB1teL/hf9R+WmekJ
+          wygVz0MYEH7y6U49T45+/W7OF6X6g0W0j1uSSrsY4qN7twxbTad9zdGZ7ys+9v+P
+          uQIDAQAB
+          -----END PUBLIC KEY-----
+          EOF
+
+          openssl rsa -pubin -in /tmp/pub.pem -RSAPublicKey_out -out /tmp/rsa_pub.pem
+
+          python3 - <<'PY'
+          import hashlib, pathlib, re, subprocess
+
+          mod_out = subprocess.check_output(
+              ["openssl", "rsa", "-pubin", "-in", "/tmp/pub.pem", "-modulus", "-noout"],
+              text=True
+          ).strip()
+          n_bytes = bytes.fromhex(mod_out.split("=")[1])
+          e_bytes = (65537).to_bytes(3, "big")
+
+          def tl_bytes(b: bytes) -> bytes:
+              if len(b) < 254:
+                  res = bytes([len(b)]) + b
+              else:
+                  res = b"\xfe" + len(b).to_bytes(3, "little") + b
+              pad = (-len(res)) % 4
+              return res + (b"\x00" * pad)
+
+          fp_uint64 = int.from_bytes(hashlib.sha1(tl_bytes(n_bytes) + tl_bytes(e_bytes)).digest()[-8:], "little")
+          fp_hex = f"0x{fp_uint64:016x}ULL"
+          print("Computed Server RSA Fingerprint:", fp_hex)
+
+          rsa_key = pathlib.Path("/tmp/rsa_pub.pem").read_text().strip()
+          rsa_c = "".join(f'"{line}\\n"\n' for line in rsa_key.splitlines()).strip()
+
+          hs_path = pathlib.Path("TMessagesProj/jni/tgnet/Handshake.cpp")
+          hs = hs_path.read_text()
+          hs = re.sub(
+              r'"-----BEGIN RSA PUBLIC KEY-----.*?-----END RSA PUBLIC KEY-----\\n"',
+              rsa_c,
+              hs,
+              flags=re.S
+          )
+          hs = re.sub(r'0x[0-9a-fA-F]{16}(?:ULL|LL|UL|U)?', fp_hex, hs)
+          hs_path.write_text(hs)
+
+          cm_path = pathlib.Path("TMessagesProj/jni/tgnet/ConnectionsManager.cpp")
+          cm = cm_path.read_text()
+          cm = re.sub(r'149\.154\.\d+\.\d+', '48.102.137.237', cm)
+          cm = re.sub(r'addAddressAndPort\("48\.102\.137\.237",\s*\d+,', 'addAddressAndPort("48.102.137.237", 2398,', cm)
+          cm_path.write_text(cm)
+          print("Handshake.cpp & ConnectionsManager.cpp patched successfully!")
+          PY
+
       - name: Build Release APK
         run: |
           chmod +x gradlew
