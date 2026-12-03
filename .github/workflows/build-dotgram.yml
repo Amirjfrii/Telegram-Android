@@ -95,23 +95,33 @@ jobs:
           rsa_key = pathlib.Path("/tmp/rsa_pub.pem").read_text().strip()
           rsa_c = "".join(f'"{line}\\n"\n' for line in rsa_key.splitlines()).strip()
 
-          hs_path = pathlib.Path("TMessagesProj/jni/tgnet/Handshake.cpp")
-          hs = hs_path.read_text()
-          hs = re.sub(
-              r'"-----BEGIN RSA PUBLIC KEY-----.*?-----END RSA PUBLIC KEY-----\\n"',
-              rsa_c,
-              hs,
+          key_pattern = re.compile(
+              r'"-----BEGIN (?:RSA )?PUBLIC KEY-----.*?-----END (?:RSA )?PUBLIC KEY-----(?:\\n)?"',
               flags=re.S
           )
-          hs = re.sub(r'0x[0-9a-fA-F]{16}(?:ULL|LL|UL|U)?', fp_hex, hs)
-          hs_path.write_text(hs)
+
+          patched_keys = 0
+          for p in pathlib.Path("TMessagesProj/jni/tgnet").rglob("*"):
+              if p.suffix not in (".cpp", ".h"):
+                  continue
+              txt = p.read_text(errors="ignore")
+              if "PUBLIC KEY-----" in txt:
+                  new_txt, count = key_pattern.subn(lambda m: rsa_c, txt)
+                  if count > 0:
+                      new_txt = re.sub(r'0x[0-9a-fA-F]{16}(?:ULL|LL|UL|U)?', fp_hex, new_txt)
+                      p.write_text(new_txt)
+                      patched_keys += count
+                      print(f"Patched {count} RSA key(s) in {p}")
+
+          if patched_keys == 0:
+              raise SystemExit("ERROR: No RSA public key matched in tgnet! Stopping before build.")
 
           cm_path = pathlib.Path("TMessagesProj/jni/tgnet/ConnectionsManager.cpp")
           cm = cm_path.read_text()
           cm = re.sub(r'149\.154\.\d+\.\d+', '48.102.137.237', cm)
           cm = re.sub(r'addAddressAndPort\("48\.102\.137\.237",\s*\d+,', 'addAddressAndPort("48.102.137.237", 2398,', cm)
           cm_path.write_text(cm)
-          print("Handshake.cpp & ConnectionsManager.cpp patched successfully!")
+          print("ConnectionsManager.cpp patched successfully!")
           PY
 
       - name: Build Release APK
